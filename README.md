@@ -187,7 +187,7 @@ Sales-Forecasting-System/
 Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/Sales-Forecasting-System.git
+git clone https://github.com/yourusername/Sales_Forecasting_and_Anolmaly_Detection.git
 ```
 
 Install dependencies
