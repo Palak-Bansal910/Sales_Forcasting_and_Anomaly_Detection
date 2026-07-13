@@ -1,4 +1,5 @@
 """
+
 Run with: streamlit run app.py
 """
 from pathlib import Path
@@ -19,32 +20,75 @@ warnings.filterwarnings("ignore")
 
 st.set_page_config(page_title="Sales Intelligence Hub", page_icon="◆", layout="wide")
 
-COLORS = {"navy": "#12355B", "orange": "#E97B3C", "cream": "#FFF8EE", "gold": "#F4B860", "teal": "#2A9D8F", "red": "#D94F4F"}
-PLOTLY_LAYOUT = dict(template="plotly_white", paper_bgcolor="white", plot_bgcolor="white", font=dict(color="#243447", family="Arial"), margin=dict(l=20, r=20, t=55, b=20))
+COLORS = {"navy": "#12355B", "orange": "#E97B3C", "cream": "#FFF8EE", "gold": "#F4B860", "teal": "#0E7C7B", "red": "#C0392B", "ink": "#1B2733", "slate": "#41505F"}
+PLOTLY_LAYOUT = dict(
+    template="plotly_white",
+    paper_bgcolor="white",
+    plot_bgcolor="white",
+    font=dict(color="#1B2733", family="Arial, Helvetica, sans-serif", size=14),
+    title_font=dict(color="#12355B", size=20, family="Arial, Helvetica, sans-serif"),
+    legend=dict(font=dict(color="#1B2733", size=13), bgcolor="rgba(255,255,255,0.9)", bordercolor="#D8DEE4", borderwidth=1),
+    hoverlabel=dict(bgcolor="#12355B", font_color="white", font_size=13, font_family="Arial, Helvetica, sans-serif", bordercolor="#12355B"),
+    margin=dict(l=30, r=30, t=64, b=40),
+)
 
 st.markdown("""<style>
-    .stApp { background: #fff8ee; }
-    [data-testid="stSidebar"] { background: linear-gradient(180deg, #12355B 0%, #1B4B78 100%); }
-    [data-testid="stSidebar"] * { color: #fff !important; }
-    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; max-width: 1500px; }
-    h1, h2, h3 { color: #12355B; letter-spacing: -.02em; }
-    .hero { background: linear-gradient(110deg, #12355B, #1d5d8f); border-radius: 18px; padding: 24px 30px; color: white; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(18,53,91,.16); }
-    .hero h1, .hero p { color: white !important; margin: 0; }
-    .metric-card { background: white; border-radius: 14px; padding: 16px 18px; border-left: 5px solid #E97B3C; box-shadow: 0 5px 16px rgba(36,52,71,.08); min-height: 104px; }
-    .metric-label { color: #657484; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-    .metric-value { color: #12355B; font-size: 1.65rem; font-weight: 800; margin-top: 6px; }
-    .section-note { color: #657484; margin-top: -8px; margin-bottom: 16px; }
-    div[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
-    .recommendation { background:#fff; border-radius:12px; padding:15px; border-top:4px solid #F4B860; box-shadow:0 4px 12px rgba(36,52,71,.07); min-height:138px; }
-    .insight-card { background:#fff; border-radius:12px; padding:14px 18px; border-left:4px solid #2A9D8F; box-shadow:0 4px 12px rgba(36,52,71,.07); margin-bottom:12px; color:#243447; }
-    .interpretation-card { background:#fff; border-radius:12px; padding:16px 20px; border-left:5px solid #12355B; box-shadow:0 4px 12px rgba(36,52,71,.07); margin-bottom:10px; color:#243447; line-height:1.55; }
-    .metric-icon { font-size:1.3rem; margin-right:6px; }
-    .footer-note { text-align:center; color:#8593A1; margin-top:28px; padding-top:14px; border-top:1px solid #e8e2d5; }
+    html, body, .stApp { background: #FBF6EC; }
+    .stApp { color: #1B2733; }
+    [data-testid="stSidebar"] { background: linear-gradient(180deg, #0E2540 0%, #164066 100%); }
+    [data-testid="stSidebar"] * { color: #F4F7FA !important; }
+    [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] small { color: #B9C7D6 !important; }
+    .block-container { padding-top: 1.6rem; padding-bottom: 2.5rem; max-width: 1560px; }
+    h1, h2, h3 { color: #0E2540; letter-spacing: -.02em; font-weight: 800; }
+    h2 { font-size: 1.5rem; margin-top: .3rem; }
+    h3 { font-size: 1.18rem; }
+    p, span, label, div { color: #1B2733; }
+    .stMarkdown p { color: #1B2733; }
+
+    /* Hero banner */
+    .hero { background: linear-gradient(115deg, #0E2540, #1B4B78 60%, #E97B3C 160%); border-radius: 20px; padding: 28px 34px; color: white; margin-bottom: 22px; box-shadow: 0 14px 32px rgba(14,37,64,.22); }
+    .hero h1 { color: #FFFFFF !important; margin: 0; font-size: 2rem; font-weight: 800; }
+    .hero p { color: #EAF1F8 !important; margin: 6px 0 0 0; font-size: 1.02rem; font-weight: 500; }
+
+    /* KPI / metric cards */
+    .metric-card { background: #FFFFFF; border-radius: 16px; padding: 20px 22px; border: 1px solid #ECE4D4; border-left: 6px solid #E97B3C; box-shadow: 0 8px 20px rgba(20,30,45,.09); min-height: 120px; transition: transform .12s ease, box-shadow .12s ease; }
+    .metric-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(20,30,45,.14); }
+    .metric-label { color: #41505F; font-size: .84rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; display:flex; align-items:center; gap:6px; }
+    .metric-value { color: #0E2540; font-size: 1.85rem; font-weight: 800; margin-top: 10px; letter-spacing: -.01em; }
+    .metric-icon-badge { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(233,123,60,.14); font-size:1rem; }
+
+    .section-note { color: #41505F; margin-top: -8px; margin-bottom: 16px; font-size: .95rem; }
+
+    /* Data tables */
+    div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #ECE4D4; box-shadow: 0 6px 18px rgba(20,30,45,.07); }
+
+    /* Info cards */
+    .recommendation { background:#FFFFFF; border-radius:14px; padding:18px; border: 1px solid #ECE4D4; border-top:5px solid #F4B860; box-shadow:0 6px 16px rgba(20,30,45,.08); min-height:150px; color:#1B2733; }
+    .insight-card { background:#FFFFFF; border-radius:14px; padding:16px 20px; border: 1px solid #ECE4D4; border-left:5px solid #0E7C7B; box-shadow:0 6px 16px rgba(20,30,45,.08); margin-bottom:14px; color:#1B2733; font-size:.98rem; line-height:1.5; }
+    .interpretation-card { background:#FFFFFF; border-radius:14px; padding:20px 24px; border: 1px solid #ECE4D4; border-left:6px solid #0E2540; box-shadow:0 6px 16px rgba(20,30,45,.08); margin-bottom:12px; color:#1B2733; line-height:1.6; font-size:1rem; }
+    .metric-icon { font-size:1.15rem; }
+    .footer-note { text-align:center; color:#57606B; margin-top:32px; padding-top:16px; border-top:1px solid #E4DCC9; font-size:.9rem; }
+
+    /* Buttons */
+    .stButton > button, .stDownloadButton > button { background: linear-gradient(120deg, #E97B3C, #D9642A); color: #FFFFFF !important; border: none; border-radius: 10px; font-weight: 700; padding: .55rem 1.1rem; box-shadow: 0 6px 16px rgba(217,100,42,.28); }
+    .stButton > button:hover, .stDownloadButton > button:hover { filter: brightness(1.06); box-shadow: 0 8px 20px rgba(217,100,42,.36); }
+    .stButton > button p, .stDownloadButton > button p { color: #FFFFFF !important; }
+
+    /* Filters / inputs */
+    [data-testid="stWidgetLabel"] p { color: #0E2540 !important; font-weight: 700 !important; font-size: .92rem; }
+
+    /* Sidebar navigation */
+    [data-testid="stSidebar"] .stRadio > div { gap: 6px; margin-top: 4px; }
+    [data-testid="stSidebar"] .stRadio label { padding: 11px 14px; border-radius: 11px; transition: background .15s ease, transform .1s ease; cursor: pointer; margin-bottom: 2px; }
+    [data-testid="stSidebar"] .stRadio label:hover { background: rgba(255,255,255,.10); }
+    [data-testid="stSidebar"] .stRadio label:has(input:checked) { background: linear-gradient(120deg, #E97B3C, #D9642A); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+    [data-testid="stSidebar"] .stRadio label:has(input:checked) p { color: #0E2540 !important; font-weight: 800 !important; }
+    [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.18); }
 </style>""", unsafe_allow_html=True)
 
 
 def metric_card(label, value, icon=""):
-    icon_html = f'<span class="metric-icon">{icon}</span>' if icon else ""
+    icon_html = f'<span class="metric-icon-badge">{icon}</span>' if icon else ""
     st.markdown(f'<div class="metric-card"><div class="metric-label">{icon_html}{label}</div><div class="metric-value">{value}</div></div>', unsafe_allow_html=True)
 
 
@@ -53,9 +97,10 @@ def download_csv_button(df, label, filename):
 
 
 def apply_layout(fig, title):
-    fig.update_layout(title=title, **PLOTLY_LAYOUT)
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(gridcolor="#EDF0F2")
+    """Consistent, high-contrast Plotly styling: darker text, clearer gridlines, readable hover labels."""
+    fig.update_layout(title=dict(text=f"<b>{title}</b>"), **PLOTLY_LAYOUT)
+    fig.update_xaxes(showgrid=False, showline=True, linecolor="#B9C2CC", linewidth=1.4, tickfont=dict(color="#1B2733", size=12.5), title_font=dict(color="#0E2540", size=14))
+    fig.update_yaxes(gridcolor="#D8DEE4", gridwidth=1, zeroline=False, tickfont=dict(color="#1B2733", size=12.5), title_font=dict(color="#0E2540", size=14))
     return fig
 
 
